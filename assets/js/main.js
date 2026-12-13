@@ -32,68 +32,49 @@
   }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
   document.querySelectorAll(".reveal, .scribble").forEach((el) => io.observe(el));
 
-  // On wide screens scrolling through the first screen turns the watch towards the visitor.
-  // On phones the watch loops. Phones in power-saving mode refuse to autoplay, so the loop
-  // then starts on the first touch; with reduced motion it only plays when the watch is tapped.
+  // The first screen plays the Vingen film as a muted loop. It pauses off screen and with the
+  // Pause button; with reduced motion it waits for Play. Phones in power-saving mode refuse
+  // to autoplay, so the loop then starts on the first touch.
   const hero = document.querySelector(".hero");
-  const film = hero && hero.querySelector("video");
-  if (film) {
-    const phone = window.matchMedia("(max-width: 900px)");
-    const scrubSrc = "assets/img/faucon.mp4";
-    const loopSrc = "assets/img/faucon-loop.mp4";
+  const film = hero && hero.querySelector(".hero__film video");
+  const pause = hero && hero.querySelector(".hero__pause");
+  if (film && pause) {
     film.muted = true;
     film.defaultMuted = true;
     film.playsInline = true;
+    let wanted = !reduceMotion;
     let onScreen = true;
-    let ticking = false;
     let waitingForTouch = false;
 
-    const useSrc = (src) => { if (!film.currentSrc.endsWith(src)) { film.src = src; film.load(); } };
+    const label = () => {
+      const playing = !film.paused;
+      pause.textContent = playing ? "Pause" : "Play";
+      pause.setAttribute("aria-pressed", String(!playing));
+    };
     const startOnTouch = () => {
       if (waitingForTouch) return;
       waitingForTouch = true;
-      const go = () => {
+      const go = (e) => {
+        if (e && pause.contains(e.target)) return;
         waitingForTouch = false;
         ["touchend", "click", "keydown"].forEach((t) => document.removeEventListener(t, go));
-        if (film.loop && onScreen) film.play().catch(() => {});
+        if (wanted && onScreen) film.play().catch(() => {});
       };
       ["touchend", "click", "keydown"].forEach((t) => document.addEventListener(t, go, { passive: true }));
     };
     const play = () => film.play().catch(startOnTouch);
 
-    if (reduceMotion) {
-      if (phone.matches) {
-        useSrc(loopSrc);
-        film.loop = true;
-        film.closest(".hero__watch").addEventListener("click", () => (film.paused ? play() : film.pause()));
-      }
-    } else {
-      const scrub = () => {
-        ticking = false;
-        if (!film.duration || !hero.classList.contains("is-scrub")) return;
-        const r = hero.getBoundingClientRect();
-        const p = Math.min(1, Math.max(0, -r.top / (r.height - window.innerHeight)));
-        film.currentTime = p * (film.duration - 0.05);
-      };
-      const setMode = () => {
-        const looping = phone.matches;
-        hero.classList.toggle("is-scrub", !looping);
-        film.loop = looping;
-        useSrc(looping ? loopSrc : scrubSrc);
-        if (looping && onScreen) play();
-        else film.pause();
-        scrub();
-      };
-      new IntersectionObserver(([entry]) => {
-        onScreen = entry.isIntersecting;
-        if (!film.loop) return;
-        if (onScreen) play(); else film.pause();
-      }).observe(film);
-      window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(scrub); } }, { passive: true });
-      film.addEventListener("loadedmetadata", scrub);
-      phone.addEventListener("change", setMode);
-      setMode();
-    }
+    film.addEventListener("play", label);
+    film.addEventListener("pause", label);
+    pause.addEventListener("click", () => {
+      wanted = film.paused;
+      if (wanted) play(); else film.pause();
+    });
+    new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      if (onScreen && wanted) play(); else film.pause();
+    }, { threshold: 0.15 }).observe(film);
+    label();
   }
 
   const covers = document.querySelectorAll("[data-parallax]");

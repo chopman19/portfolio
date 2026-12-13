@@ -20,9 +20,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
-  <link rel="preload" as="image" href="assets/img/faucon-poster.webp">
+  <link rel="preload" as="image" href="assets/img/vingen-hero-hd-poster.webp">
 </head>
-<body>
+<body class="has-film-hero">
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="nav">
@@ -38,18 +38,23 @@
   </header>
 
   <main id="main">
-    <section class="hero">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__film">
+        <video muted loop playsinline preload="metadata" poster="assets/img/vingen-hero-hd-poster.webp" aria-label="Animation of the Vingen horse trailer: the form, the rear doors and ramp opening, the interior and the trailer behind a car">
+          <source src="assets/img/vingen-hero-hd.mp4" type="video/mp4" media="(min-width: 1000px)">
+          <source src="assets/img/vingen-hero.mp4" type="video/mp4">
+        </video>
+      </div>
       <div class="hero__stage wrap">
         <div class="hero__text">
-          <h1 class="hero__title">Joel<br>Danson</h1>
+          <h1 class="hero__title" id="hero-title">Joel Danson</h1>
           <p class="hero__role">Industrial design engineer</p>
           <p class="hero__sub">Goal-oriented and creative, with experience in CAD, visualization and product design. I like turning rough ideas into things you can hold.</p>
-          <a class="btn" href="#work">See my work</a>
+          <a class="btn btn--light" href="#work">See my work</a>
         </div>
-        <div class="hero__watch">
-          <video muted playsinline preload="metadata" poster="assets/img/faucon-poster.webp" aria-label="Render of the Faucon skeleton watch, turning towards the viewer as the page scrolls">
-            <source src="assets/img/faucon.mp4" type="video/mp4">
-          </video>
+        <div class="hero__credit">
+          <p>Vingen horse trailer, my thesis for Umesläp. <a class="text-link" href="vingen.html">See the project</a></p>
+          <button class="hero__pause" type="button" aria-pressed="false">Pause</button>
         </div>
       </div>
     </section>
