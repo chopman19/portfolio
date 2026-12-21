@@ -296,8 +296,8 @@ h3 { font-size: var(--fs-h3); letter-spacing: -0.02em; line-height: 1.1; }
 .render-wide { margin: 0 0 1.5rem; }
 .render-wide img { width: 100%; border-radius: var(--radius); background: #111; }
 .pair--photo img { aspect-ratio: 4 / 3; object-fit: cover; background: #111; }
-.cfd { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin-block: 0 clamp(4rem, 9vw, 6rem); }
-.cfd img { width: 100%; aspect-ratio: 2 / 1.05; object-fit: cover; border-radius: var(--radius); background: var(--paper-2); }
+.cfd { display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); margin-block: 0 clamp(4rem, 9vw, 6rem); }
+.cfd img { width: 100%; height: auto; border-radius: var(--radius); background: var(--paper-2); }
 @media (max-width: 760px) { .concepts, .pair, .cfd { grid-template-columns: 1fr; } }
 
 .eval { margin-top: 2rem; overflow-x: auto; }
